@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teen Voices Studio - Friendship Lab</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:#101c36;
+color:#15233d;
+}
+.app{
+max-width:1000px;
+margin:auto;
+min-height:100vh;
+background:#f8f3e8;
+}
+header{
+background:#101c36;
+color:white;
+padding:35px;
+text-align:center;
+}
+header h1{
+margin:0;
+font-size:38px;
+letter-spacing:1px;
+color:#f3c969;
+}
+header p{
+font-size:20px;
+}
+.screen{
+display:none;
+padding:40px;
+}
+.active{display:block}
+.card{
+background:white;
+border-radius:18px;
+padding:35px;
+margin:20px 0;
+box-shadow:0 8px 25px rgba(0,0,0,.12);
+}
+h2{
+font-size:32px;
+margin-top:0;
+}
+p{
+font-size:20px;
+line-height:1.5;
+}
+button{
+background:#d6a63a;
+color:white;
+border:none;
+border-radius:12px;
+padding:16px 32px;
+font-size:19px;
+font-weight:bold;
+cursor:pointer;
+}
+.menu button{
+display:block;
+width:100%;
+margin:15px 0;
+background:white;
+color:#15233d;
+border:2px solid #d6a63a;
+text-align:left;
+}
+.word{
+display:inline-block;
+background:#fff0c9;
+padding:14px 20px;
+margin:8px;
+border-radius:12px;
+font-size:21px;
+font-weight:bold;
+cursor:pointer;
+}
+.zone{
+min-height:120px;
+border:3px dashed #d6a63a;
+border-radius:16px;
+padding:20px;
+margin:20px 0;
+font-size:21px;
+}
+.good{background:#eaf5ec}
+.bad{background:#fae9e9}
+.option{
+padding:16px;
+background:#eee8ff;
+border-radius:12px;
+margin:12px 0;
+font-size:20px;
+cursor:pointer;
+}
+.correct{background:#d5efd7!important}
+.wrong{background:#f6cccc!important}
+.blank{
+background:#fff0c9;
+padding:8px 15px;
+border-radius:8px;
+cursor:pointer;
+}
+.progress{
+font-size:18px;
+font-weight:bold;
+color:#a37b19;
+text-transform:uppercase;
+letter-spacing:1px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>TEEN VOICES STUDIO</h1>
+<p>Episode 1: Strong Ties</p>
+</header>
+
+<div id="start" class="screen active">
+<div class="card">
+<h2>Friendship Lab</h2>
+<p>Exploring personality and relationships.</p>
+<button onclick="show('menu')">START</button>
+</div>
+</div>
+
+<div id="menu" class="screen">
+<div class="card">
+<h2>Select a mission</h2>
+<button onclick="show('c1')">MISSION 1<br>Vocabulary Challenge: Sort the qualities</button>
+<button onclick="startDetective()">MISSION 2<br>Situation Analysis: Friendship Detective</button>
+<button onclick="show('c3')">MISSION 3<br>Language in Context: My Best Friend Story</button>
+</div>
+</div>
+
+<div id="c1" class="screen">
+<div class="card">
+<p class="progress">Mission 1/3</p>
+<h2>Vocabulary Challenge</h2>
+<p>Select a word and choose the correct group. You can change your choices before checking.</p>
+<div id="bank"></div>
+<div id="positive" class="zone good" onclick="place('positive')">Positive qualities</div>
+<div id="negative" class="zone bad" onclick="place('negative')">Problem qualities</div>
+<button onclick="checkSort()">CHECK ANSWERS</button>
+<p id="sortResult"></p>
+<button id="next1" style="display:none" onclick="startDetective()">NEXT MISSION</button>
+</div>
+</div>
+
+<div id="c2" class="screen">
+<div class="card">
+<p class="progress">Mission 2/3</p>
+<h2>Friendship Detective</h2>
+<p id="caseText"></p>
+<p id="question"></p>
+<div id="answers"></div>
+<p id="caseResult"></p>
+<button onclick="nextCase()">NEXT CASE</button>
+</div>
+</div>
+
+<div id="c3" class="screen">
+<div class="card">
+<p class="progress">Mission 3/3</p>
+<h2>Language in Context</h2>
+<div id="wordbank"></div>
+<p>
+My Best Friend<br><br>
+A good friend is someone who is always there for you. A <span class="blank" onclick="fill(this)">□</span> friend stays with you in difficult situations.<br>
+A <span class="blank" onclick="fill(this)">□</span> friend listens to your problems and tries to help.<br>
+A good friend is also <span class="blank" onclick="fill(this)">□</span> because they understand that people need time.<br>
+However, a <span class="blank" onclick="fill(this)">□</span> person only thinks about themselves, and a <span class="blank" onclick="fill(this)">□</span> person cannot be trusted.<br>
+Sometimes people become <span class="blank" onclick="fill(this)">□</span> when they compare themselves with others.<br>
+An <span class="blank" onclick="fill(this)">□</span> person can create problems because they get angry easily.
+</p>
+<button onclick="show('finish')">FINISH</button>
+</div>
+</div>
+
+<div id="finish" class="screen">
+<div class="card">
+<h2>Friendship Lab Completed</h2>
+<p>You can now describe personality traits and qualities of a good friend.</p>
+<h3>NEXT: SPEAKING REFLECTION</h3>
+</div>
+</div>
+
+</div>
+
+<script>
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active')}
+
+let selected='';
+let positive=['loyal','patient','caring','supportive','trusting','honest','dedicated','creative'];
+let negative=['selfish','dishonest','mean','jealous','aggressive','moody'];
+
+bank.innerHTML=[...positive,...negative].map(w=>`<span class="word" onclick="selectWord('${w}',this)">${w}</span>`).join('');
+
+function selectWord(w,e){selected=w;e.style.outline='3px solid #d6a63a'}
+function place(group){
+if(!selected)return;
+let x=document.createElement('span');
+x.className='word';
+x.textContent=selected;
+x.dataset.word=selected;
+document.getElementById(group).appendChild(x);
+document.querySelectorAll('#bank .word').forEach(w=>{if(w.textContent==selected)w.remove()});
+selected='';
+}
+function checkSort(){
+let a=[...document.querySelectorAll('.zone .word')].map(x=>x.dataset.word);
+let score=a.filter(x=>positive.includes(x)||negative.includes(x)).length;
+sortResult.textContent='Your score: '+score+'/14';
+if(score==14)next1.style.display='inline-block';
+}
+
+let cases=[['Case 01','Your friend always helps you when you have problems.','supportive'],['Case 02','Your friend tells the truth and keeps secrets.','honest'],['Case 03','Your friend stays with you in difficult situations.','loyal'],['Case 04','Your friend gets angry because others are successful.','jealous'],['Case 05','Your friend only thinks about themselves.','selfish'],['Case 06','Your friend waits calmly and understands others.','patient']];
+let ci=0,answered=false;
+
+function startDetective(){ci=0;show('c2');loadCase()}
+function loadCase(){answered=false;caseText.textContent=cases[ci][0];question.textContent=cases[ci][1];answers.innerHTML=[cases[ci][2],'mean','dishonest'].map(x=>`<div class="option" onclick="answer(this,'${x}')">${x}</div>`).join('')}
+function answer(e,x){if(answered)return;answered=true;e.className='option '+(x==cases[ci][2]?'correct':'wrong');caseResult.textContent=x==cases[ci][2]?'Correct!':'Try again'}
+function nextCase(){if(ci<5){ci++;loadCase()}else show('c3')}
+
+let chosen='';
+wordbank.innerHTML=['aggressive','supportive','jealous','loyal','selfish','patient','dishonest'].map(w=>`<span class="word" onclick="chosen='${w}'">${w}</span>`).join('');
+function fill(e){if(chosen){e.textContent=chosen;document.querySelectorAll('#wordbank .word').forEach(x=>{if(x.textContent==chosen)x.remove()});chosen=''}}
+</script>
+</div>
+</body>
+</html>
